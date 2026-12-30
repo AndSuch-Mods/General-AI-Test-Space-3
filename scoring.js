@@ -1,0 +1,38 @@
+// Raw values are points for the first six rows, then the number of coins left.
+export const categories = ['Blue cards', 'Green cards', 'Yellow cards', 'Guilds', 'Wonders', 'Progress tokens', 'Coin points', 'Military points'];
+export const zones = ['Center', '1–2 spaces', '3–5 spaces', '6–8 spaces'];
+export const bonuses = [0, 2, 5, 10];
+export const defaults = ['Player 1', 'Player 2'];
+export const empty = (names = defaults) => ({
+  names: [...names], values: [Array(7).fill(0), Array(7).fill(0)], zone: 0, final: false
+});
+export function valid(s) {
+  return s && Array.isArray(s.names) && s.names.length === 2 &&
+    s.names.every(n=>typeof n === 'string' && n.trim() && n.length <= 18 && !/[\u0000-\u001F\u007F]/.test(n)) &&
+    Array.isArray(s.values) && s.values.length===2 &&
+    s.values.every(a=>Array.isArray(a) && a.length===7 && a.every(x=>Number.isInteger(x) && x>=0 && x<=999)) &&
+    Number.isInteger(s.zone) && Math.abs(s.zone)<=3 && typeof s.final==='boolean';
+}
+export function score(s) {
+  const points = s.values.map((v,i)=>[...v.slice(0,6),Math.floor(v[6]/3),
+    (i===0 ? s.zone<0 : s.zone>0) ? bonuses[Math.abs(s.zone)] : 0]);
+  const totals = points.map(p=>p.reduce((a,b)=>a+b,0));
+  const margin = Math.abs(totals[0]-totals[1]);
+  const difference = (totals[0]-totals[1]) || (points[0][0]-points[1][0]);
+  const winner = difference===0 ? -1 : difference>0 ? 0 : 1;
+  const blank = !s.zone && !s.values.some(side=>side.some(Boolean));
+  let result;
+  if (!s.final && blank) result='Tap a name or score to edit';
+  else if (winner===-1) result=s.final ? 'Shared victory' : 'Scores are tied';
+  else {
+    const how = margin ? 'by '+margin+(margin===1?' point':' points') : 'on blue card points';
+    result = s.names[winner]+(s.final?' wins ':' leads ')+how+(s.final?'.':'');
+  }
+  return {points,totals,margin,winner,result,blank};
+}
+export function note(s, row, i) {
+  const n = s.values[i][6];
+  if(row===6) return n+(n===1?' coin left':' coins left');
+  if(row===7 && (i===0 ? s.zone<0 : s.zone>0)) return zones[Math.abs(s.zone)];
+  return '';
+}

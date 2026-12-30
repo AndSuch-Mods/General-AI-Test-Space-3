@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#041018">
+  <meta name="description" content="A two-player scorecard for 7 Wonders Duel. Add your points, count coins and share a final score image.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Duel Score">
+  <meta name="referrer" content="no-referrer">
+  <title>7 Wonders Duel · Scorecard</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <link rel="preload" as="image" href="./assets/temple.webp">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img id="temple" src="./assets/temple.webp" width="1824" height="608" alt="">
+      <div class="brand">7 Wonders Duel</div>
+      <h1>Scorecard</h1>
+      <div class="age">Age III</div>
+    </header>
+    <section id="sheet" aria-label="Victory points">
+      <div class="line heading">
+        <button class="explain" id="help" aria-label="How to score">Points <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.65 2.65 0 1 1 4.7 1.7c-1 1.1-2.1 1.3-2.1 3M12 17h.01"/></svg></button>
+        <button class="player" data-side="0"></button>
+        <button class="player" data-side="1"></button>
+      </div>
+      <div id="rows"></div>
+      <div class="line total"><strong>Total</strong><output>0</output><output>0</output></div>
+    </section>
+    <div id="winner" role="status"></div>
+    <nav aria-label="Scorecard actions">
+      <button id="new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New game</button>
+      <button id="edit" hidden><svg viewBox="0 0 24 24"><path d="m4 16 12-12 4 4-12 12-5 1zM14 6l4 4"/></svg>Edit</button>
+      <button class="primary" id="finish">Final score <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      <button class="primary" id="share" hidden><svg viewBox="0 0 24 24"><path d="M8 9H4v12h16V9h-4m-4 6V2m-5 5 5-5 5 5"/></svg>Share</button>
+    </nav>
+    <p id="storage" hidden>Saving is unavailable. Keep this tab open until you finish.</p>
+    <noscript>Please enable JavaScript to use this scorecard.</noscript>
+  </main>
+
+  <dialog id="names" aria-labelledby="namesTitle">
+    <form id="nameForm">
+      <h2 id="namesTitle">Players</h2>
+      <label>Player 1<input id="first" maxlength="18" autocomplete="off" placeholder="Player 1" enterkeyhint="next"></label>
+      <label>Player 2<input id="second" maxlength="18" autocomplete="off" placeholder="Player 2" enterkeyhint="done"></label>
+      <div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Save names</button></div>
+    </form>
+  </dialog>
+  <dialog id="army" aria-labelledby="armyTitle">
+    <h2 id="armyTitle">Military position</h2>
+    <p>Count spaces from the center. Choose the column of the player who pushed the pawn toward the other capital.</p>
+    <div id="positions"></div>
+    <div class="actions"><button data-close>Cancel</button></div>
+  </dialog>
+  <dialog id="reset" aria-labelledby="newTitle">
+    <h2 id="newTitle">Start a new game?</h2>
+    <p>This clears the scores and keeps both names.</p>
+    <div class="actions"><button data-close>Cancel</button><button class="primary" id="clear">New game</button></div>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <h2 id="guideTitle">How to score</h2>
+    <p>At the end of Age III, enter each player’s points. If someone reached the opposing capital or collected six different science symbols, they already won.</p>
+    <h3>Blue, green and yellow cards</h3>
+    <p>Add the points inside wreaths for each color. Use the point values, not the number of cards. Blue points break a tie. If those also match, you share the win.</p>
+    <h3>Guilds</h3>
+    <p>Score each purple card for its owner. Use the higher count from either city for that Guild. Never add both cities together.</p>
+    <ul><li>Builders earn 2 points per built Wonder.</li><li>Magistrates, Scientists, Traders and Tacticians earn 1 per blue, green, yellow or red card respectively.</li><li>Shipowners earn 1 per brown and gray card. Compare combined counts in each city.</li><li>Moneylenders earn 1 per 3 coins in the richer city.</li></ul>
+    <h3>Wonders and progress</h3>
+    <p>Add wreath points from built Wonders only. For tokens, Agriculture gives 4 and Philosophy gives 7. Mathematics adds 3 per progress token you own, including itself. Other base game tokens give no direct points.</p>
+    <h3>Coins and military</h3>
+    <p>Enter the coins you have left. Every full set of 3 earns 1 point. Tap the military row to select who is ahead and by how many spaces.</p>
+    <p><a href="https://cdn.svc.asmodee.net/production-rprod/storage/downloads/games/7wonders-duel/en/7du-rules-us-15990558193s5I6.pdf#page=13" target="_blank" rel="noopener noreferrer">Base game rules, pp. 13–16 ↗</a></p>
+    <div class="actions sticky"><button data-close class="primary">Done</button></div>
+  </dialog>
+  <dialog id="picture" aria-labelledby="shareTitle">
+    <h2 id="shareTitle">Share scorecard</h2>
+    <img id="preview" alt="Final scores for this game">
+    <div class="actions"><button data-close>Close</button><a id="download" download="Duel-score.png" class="button">Save PNG</a><button class="primary" id="send" hidden>Share</button></div>
+    <p role="status" id="shareMessage" hidden></p>
+  </dialog>
+  <dialog id="import" aria-labelledby="openTitle">
+    <h2 id="openTitle">Open this scorecard?</h2>
+    <p id="openMessage"></p>
+    <div class="actions"><button data-close>Keep current</button><button class="primary" id="replace">Open score</button></div>
+  </dialog>
+</body>
+</html>
