@@ -23,7 +23,15 @@
       <img id="temple" src="./assets/temple.webp" width="1824" height="608" alt="">
       <div class="brand">7 Wonders Duel</div>
       <h1>Scorecard</h1>
-      <div class="age">Age III</div>
+      <div class="age">
+        <span id="endingLabel" aria-hidden="true">Age III · Points</span>
+        <svg viewBox="0 0 16 10" aria-hidden="true"><path d="m2 2 6 6 6-6"/></svg>
+        <select id="ending" aria-label="Victory type">
+          <option value="points">Age III · Points</option>
+          <option value="military">Military victory</option>
+          <option value="science">Science victory</option>
+        </select>
+      </div>
     </header>
     <section id="sheet" aria-label="Victory points">
       <div class="line heading">
@@ -35,10 +43,39 @@
       <div class="line total"><strong>Total</strong><output>0</output><output>0</output></div>
     </section>
     <div id="winner" role="status"></div>
+    <section id="instant" aria-labelledby="victoryTitle" hidden>
+      <div class="honor">
+        <div id="medal" aria-hidden="true"></div>
+        <h2 id="victoryTitle"></h2>
+        <p id="condition"></p>
+      </div>
+      <div id="choices">
+        <fieldset>
+          <legend>Age reached</legend>
+          <div class="options">
+            <label><input type="radio" name="age" value="1"><span>Age I</span></label>
+            <label><input type="radio" name="age" value="2"><span>Age II</span></label>
+            <label><input type="radio" name="age" value="3"><span>Age III</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Who won?</legend>
+          <button id="rename">Edit names</button>
+          <div class="options">
+            <label><input type="radio" name="victor" value="0"><span></span></label>
+            <label><input type="radio" name="victor" value="1"><span></span></label>
+          </div>
+        </fieldset>
+      </div>
+      <div id="champion" role="status" hidden>
+        <div id="championName"></div>
+        <p id="opponent"></p>
+      </div>
+    </section>
     <nav aria-label="Scorecard actions">
       <button id="new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New game</button>
       <button id="edit" hidden><svg viewBox="0 0 24 24"><path d="m4 16 12-12 4 4-12 12-5 1zM14 6l4 4"/></svg>Edit</button>
-      <button class="primary" id="finish">Final score <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      <button class="primary" id="finish"><span>Final score</span> <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
       <button class="primary" id="share" hidden><svg viewBox="0 0 24 24"><path d="M8 9H4v12h16V9h-4m-4 6V2m-5 5 5-5 5 5"/></svg>Share</button>
     </nav>
     <p id="storage" hidden>Saving is unavailable. Keep this tab open until you finish.</p>
@@ -61,12 +98,12 @@
   </dialog>
   <dialog id="reset" aria-labelledby="newTitle">
     <h2 id="newTitle">Start a new game?</h2>
-    <p>This clears the scores and keeps both names.</p>
+    <p>This clears the result and scores, keeps both names and returns to Age III points.</p>
     <div class="actions"><button data-close>Cancel</button><button class="primary" id="clear">New game</button></div>
   </dialog>
   <dialog id="guide" aria-labelledby="guideTitle">
-    <h2 id="guideTitle">How to score</h2>
-    <p>At the end of Age III, enter each player’s points. If someone reached the opposing capital or collected six different science symbols, they already won.</p>
+    <h2 id="guideTitle" tabindex="-1" autofocus>How to score</h2>
+    <p>At the end of Age III, enter each player’s points. If someone reached the opposing capital or collected six different science symbols, use the menu under Scorecard to choose Military or Science, then select the age and winner.</p>
     <h3>Blue, green and yellow cards</h3>
     <p>Add the points inside wreaths for each color. Use the point values, not the number of cards. Blue points break a tie. If those also match, you share the win.</p>
     <h3>Guilds</h3>

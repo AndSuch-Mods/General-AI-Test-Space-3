@@ -10,3 +10,19 @@ const laurel = '<svg class="laurel" width="45" height="48" viewBox="0 0 45 48" f
 
 export {laurel};
 export const icons=[cards('#68adff'),cards('#71cf8e'),cards('#ffda63'),cards('#b397ff'),wonder,progress,coins,shield];
+
+// The same vector badge is used on screen and in the share image.
+export function medal(mode) {
+  const army = mode === 'military';
+  const tint = army ? '#fd9a7c' : '#76dfc3';
+  const glyph = army ?
+    '<path d="m100 59 31 12v20q0 27-31 43-31-16-31-43V71Z" fill="#3a2323" stroke-width="3"/><path d="m100 68 23 9v14q0 21-23 34Z" fill="'+tint+'" stroke="none"/><path d="m100 68-23 9v14q0 21 23 34" opacity=".7"/>' :
+    '<circle cx="100" cy="97" r="28" stroke-width="1.5"/><path d="m100 57 8 30 30 10-30 9-8 30-9-30-29-9 29-10Z" fill="#113536" stroke-width="2.5"/><path d="m100 57 8 30-8 10Zm0 40 38 0-30 9Zm0 0v39l-9-30Zm0 0H62l29-10Z" fill="'+tint+'" stroke="none"/><circle cx="100" cy="97" r="4" fill="#192d33"/>';
+  const ticks = Array.from({length:48},(_,i)=>
+    '<path transform="rotate('+i*7.5+' 100 97)" d="M100 35v'+(i%6===0?7:3)+'"/>').join('');
+  return '<svg width="200" height="190" viewBox="0 0 200 190" fill="none" xmlns="http://www.w3.org/2000/svg">'+
+    '<g stroke="#d7af70"><circle cx="100" cy="97" r="68" opacity=".8"/><circle cx="100" cy="97" r="53" opacity=".5"/>'+
+    '<g opacity=".8">'+ticks+'</g><path d="M18 97h12m140 0h12M100 16v12m0 138v11"/>'+
+    '<path d="m100 10 4 8-4 8-4-8zm0 159 4 7-4 7-4-7zM11 97l7-4 7 4-7 4zm164 0 7-4 7 4-7 4z" fill="#e1bf80"/></g>'+
+    '<g stroke="'+tint+'" stroke-linejoin="round" stroke-linecap="round">'+glyph+'</g></svg>';
+}

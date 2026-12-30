@@ -1,5 +1,5 @@
-import {categories, defaults, empty, zones, bonuses, score, note, valid} from './scoring.js';
-import {icons, laurel} from './icons.js';
+import {categories, defaults, empty, zones, bonuses, score, note, valid, ages, endings, changeMode, restore} from './scoring.js';
+import {icons, laurel, medal} from './icons.js';
 import {makePNG} from './picture.js';
 
 const $ = s=>document.querySelector(s);
@@ -10,7 +10,7 @@ const chevron = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7
 let game = empty();
 try {
   const prior = JSON.parse(localStorage.getItem(key));
-  if(valid(prior)) game=prior;
+  game=restore(prior);
 } catch { $('#storage').hidden=false; }
 function save(){
   try { localStorage.setItem(key,JSON.stringify(game)); $('#storage').hidden=true; }
@@ -95,9 +95,43 @@ function makeRow(row){
   });
   return line;
 }
+function renderInstant(){
+  const info=endings[game.mode];
+  $('#medal').innerHTML=medal(game.mode);
+  $('#victoryTitle').textContent=info.label+' victory';
+  $('#condition').textContent=info.reason;
+  $('#choices').hidden=game.final;
+  $('#champion').hidden=!game.final;
+  all('[name="age"]').forEach(el=>el.checked=Number(el.value)===game.age);
+  all('[name="victor"]').forEach((el,i)=>{
+    el.checked=game.victor===i;
+    el.nextElementSibling.textContent=game.names[i];
+  });
+  if(game.final){
+    $('#championName').innerHTML=laurel+'<span></span>'+laurel;
+    $('#championName span').textContent=game.names[game.victor]+' wins';
+    $('#opponent').textContent='Against '+game.names[1-game.victor];
+  }
+  save();
+}
 function render(){
+  const instant=game.mode!=='points';
   $('main').classList.toggle('final',game.final);
-  $('h1').textContent=game.final?'Final score':'Scorecard';
+  $('main').classList.toggle('instant',instant);
+  $('h1').textContent=game.final?(instant?'Final result':'Final score'):'Scorecard';
+  $('#ending').value=game.mode;
+  $('#endingLabel').textContent=ages[game.age-1]+' · '+endings[game.mode].label;
+  $('#sheet').hidden=$('#winner').hidden=instant;
+  $('#instant').hidden=!instant;
+  $('#finish').hidden=game.final;
+  $('#finish span').textContent=instant?'Final result':'Final score';
+  $('#finish').disabled=instant && game.victor===null;
+  $('#edit').hidden=$('#share').hidden=!game.final;
+  if(instant){
+    $('#rows').replaceChildren();
+    renderInstant();
+    return;
+  }
   all('.player').forEach((el,i)=>{
     el.innerHTML='<span></span>'+pencil;
     el.firstChild.textContent=game.names[i];
@@ -105,11 +139,17 @@ function render(){
     el.classList.toggle('long',game.names[i].length>9);
     el.setAttribute('aria-label',(game.final?'':'Edit name for ')+game.names[i]);
   });
-  $('#finish').hidden=game.final;
-  $('#edit').hidden=$('#share').hidden=!game.final;
   $('#rows').replaceChildren(...categories.map((c,row)=>makeRow(row)));
   paint();
 }
+$('#ending').onchange=e=>{
+  game=changeMode(game,e.target.value);
+  render();
+};
+all('[name="age"],[name="victor"]').forEach(el=>el.onchange=()=>{
+  game[el.name]=Number(el.value);
+  render();
+});
 function choosePosition(){
   const grid=$('#positions');
   grid.innerHTML='<span></span><span class="armyname"></span><span class="armyname"></span>';
@@ -133,13 +173,22 @@ function choosePosition(){
   $('#army').showModal();
 }
 all('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('#help').onclick=()=>$('#guide').showModal();
+$('#help').onclick=()=>{
+  // Safari otherwise focuses the first link near the bottom of the guide.
+  const guide=$('#guide');
+  guide.showModal();
+  $('#guideTitle').focus({preventScroll:true});
+  guide.scrollTop=0;
+  requestAnimationFrame(()=>{if(guide.open)guide.scrollTop=0;});
+};
 const fields=[$('#first'),$('#second')];
-all('.player').forEach((b,i)=>b.onclick=()=>{
+function editNames(i){
   fields.forEach((f,j)=>f.value=game.names[j]===defaults[j]?'':game.names[j]);
   $('#names').showModal();
   fields[i].focus(); fields[i].select();
-});
+}
+all('.player').forEach((b,i)=>b.onclick=()=>editNames(i));
+$('#rename').onclick=()=>editNames(0);
 $('#nameForm').onsubmit=e=>{
   e.preventDefault();
   game.names=fields.map((f,i)=>f.value.trim().replace(/[\u0000-\u001f\u007f]/g,'')||defaults[i]);
@@ -157,10 +206,12 @@ $('#share').onclick=async()=>{
   $('#shareMessage').hidden=true;
   $('#download').hidden=$('#send').hidden=$('#preview').hidden=true;
   try {
-    const blob=await makePNG(game);
+    const snapshot={...game};
+    const blob=await makePNG(snapshot);
     if(imageURL)URL.revokeObjectURL(imageURL);
     imageURL=URL.createObjectURL(blob);
     $('#preview').src=imageURL;
+    $('#preview').alt=score(snapshot).result;
     $('#download').href=imageURL;
     $('#download').hidden=$('#preview').hidden=false;
     file=new File([blob],'Duel-score.png',{type:'image/png'});
@@ -189,7 +240,7 @@ function openScore(){
     const parsed=JSON.parse(decodeURIComponent(raw));
     if(!Array.isArray(parsed)||parsed.length!==3)return;
     const [names,values,zone]=parsed;
-    const incoming={names,values,zone,final:true};
+    const incoming={...empty(),names,values,zone,final:true};
     if(!valid(incoming))return;
     const accept=()=>{game=incoming;render();};
     if(score(game).blank || JSON.stringify(game)===JSON.stringify(incoming)){accept();return;}
