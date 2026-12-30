@@ -1,4 +1,4 @@
-import {categories, defaults, empty, zones, bonuses, score, note, valid, ages, endings, changeMode, restore} from './scoring.js';
+import {categories, defaults, empty, zones, bonuses, score, note, valid, ages, endings, endingLabel, changeMode, restore} from './scoring.js';
 import {icons, laurel, medal} from './icons.js';
 import {makePNG} from './picture.js';
 
@@ -120,7 +120,10 @@ function render(){
   $('main').classList.toggle('instant',instant);
   $('h1').textContent=game.final?(instant?'Final result':'Final score'):'Scorecard';
   $('#ending').value=game.mode;
-  $('#endingLabel').textContent=ages[game.age-1]+' · '+endings[game.mode].label;
+  $('#endingLabel').textContent=endingLabel(game);
+  const military=game.mode==='military';
+  $('#ending').setAttribute('aria-label',military?'Victory type, '+ages[game.age-1]:'Victory type');
+  $('#agePicker').hidden=$('#agePicker').disabled=!military;
   $('#sheet').hidden=$('#winner').hidden=instant;
   $('#instant').hidden=!instant;
   $('#finish').hidden=game.final;

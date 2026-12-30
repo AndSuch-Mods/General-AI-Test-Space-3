@@ -9,6 +9,10 @@ export const endings = {
   military: {label: 'Military', reason: 'Reached the opposing capital'},
   science: {label: 'Science', reason: 'Collected six different science symbols'}
 };
+export function endingLabel(s) {
+  const type = endings[s.mode].label;
+  return s.mode === 'military' ? type+' · '+ages[s.age-1] : type;
+}
 export const empty = (names = defaults) => ({
   names: [...names], values: [Array(7).fill(0), Array(7).fill(0)], zone: 0, final: false,
   mode: 'points', age: 3, victor: null
@@ -16,10 +20,12 @@ export const empty = (names = defaults) => ({
 // A points game and the instant victory picker use the same saved score sheet.
 export function changeMode(s, mode) {
   if (s.mode === mode) return s;
-  return {...s, mode, age:mode === 'points' ? 3 : s.age, victor:null, final:false};
+  return {...s, mode, age:3, victor:null, final:false};
 }
 export function restore(saved) {
   const s = {...empty(), ...saved};
+  // Earlier versions allowed an age selection for science victories.
+  if (s.mode === 'science' && (s.age === 1 || s.age === 2)) s.age = 3;
   return valid(s) ? s : empty();
 }
 export function valid(s) {
@@ -28,15 +34,17 @@ export function valid(s) {
     Array.isArray(s.values) && s.values.length===2 &&
     s.values.every(a=>Array.isArray(a) && a.length===7 && a.every(x=>Number.isInteger(x) && x>=0 && x<=999)) &&
     Number.isInteger(s.zone) && Math.abs(s.zone)<=3 && typeof s.final==='boolean' &&
-    typeof s.mode==='string' && Object.hasOwn(endings,s.mode) && [1,2,3].includes(s.age) &&
-    (s.mode==='points' ? s.age===3 && s.victor===null :
+    typeof s.mode==='string' && Object.hasOwn(endings,s.mode) &&
+    (s.mode==='military' ? [1,2,3].includes(s.age) : s.age===3) &&
+    (s.mode==='points' ? s.victor===null :
       [0,1].includes(s.victor) || (s.victor===null && !s.final));
 }
 export function score(s) {
   if (s.mode !== 'points') {
     const winner = s.victor;
+    const when = s.mode === 'military' ? ' in '+ages[s.age-1] : '';
     const result = winner === null ? 'Choose the winner' :
-      s.names[winner]+' wins by '+s.mode+' in '+ages[s.age-1]+'.';
+      s.names[winner]+' wins by '+s.mode+when+'.';
     return {winner, result, blank:false};
   }
   const points = s.values.map((v,i)=>[...v.slice(0,6),Math.floor(v[6]/3),

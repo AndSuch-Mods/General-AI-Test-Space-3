@@ -24,12 +24,12 @@
       <div class="brand">7 Wonders Duel</div>
       <h1>Scorecard</h1>
       <div class="age">
-        <span id="endingLabel" aria-hidden="true">Age III · Points</span>
+        <span id="endingLabel" aria-hidden="true">Points</span>
         <svg viewBox="0 0 16 10" aria-hidden="true"><path d="m2 2 6 6 6-6"/></svg>
         <select id="ending" aria-label="Victory type">
-          <option value="points">Age III · Points</option>
-          <option value="military">Military victory</option>
-          <option value="science">Science victory</option>
+          <option value="points">Points</option>
+          <option value="military">Military</option>
+          <option value="science">Science</option>
         </select>
       </div>
     </header>
@@ -50,7 +50,7 @@
         <p id="condition"></p>
       </div>
       <div id="choices">
-        <fieldset>
+        <fieldset id="agePicker" hidden disabled>
           <legend>Age reached</legend>
           <div class="options">
             <label><input type="radio" name="age" value="1"><span>Age I</span></label>
@@ -98,12 +98,12 @@
   </dialog>
   <dialog id="reset" aria-labelledby="newTitle">
     <h2 id="newTitle">Start a new game?</h2>
-    <p>This clears the result and scores, keeps both names and returns to Age III points.</p>
+    <p>This clears the result and scores, keeps both names and returns to Points.</p>
     <div class="actions"><button data-close>Cancel</button><button class="primary" id="clear">New game</button></div>
   </dialog>
   <dialog id="guide" aria-labelledby="guideTitle">
     <h2 id="guideTitle" tabindex="-1" autofocus>How to score</h2>
-    <p>At the end of Age III, enter each player’s points. If someone reached the opposing capital or collected six different science symbols, use the menu under Scorecard to choose Military or Science, then select the age and winner.</p>
+    <p>At the end of Age III, enter each player’s points. For an instant win, tap Points under the title. Choose Military if a player reached the opposing capital, then pick the age and winner. Choose Science if a player collected six different science symbols, then pick the winner.</p>
     <h3>Blue, green and yellow cards</h3>
     <p>Add the points inside wreaths for each color. Use the point values, not the number of cards. Blue points break a tie. If those also match, you share the win.</p>
     <h3>Guilds</h3>

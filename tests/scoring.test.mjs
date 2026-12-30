@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {empty,valid,score,restore,changeMode} from '../scoring.js';
+import {empty,valid,score,restore,changeMode,endingLabel} from '../scoring.js';
 test('only full sets of three coins score',()=>{
   for (let n=0;n<51;n++){
     const s=empty();
@@ -47,20 +47,39 @@ test('instant results use the chosen winner and age, independent of points',()=>
     const draft=changeMode(game,mode);
     assert.equal(score(draft).winner,null);
     assert.equal(valid({...draft,final:true}),false);
-    for(const victor of [0,1])for(const age of [1,2,3]){
+    for(const victor of [0,1])for(const age of mode==='military'?[1,2,3]:[3]){
       const s={...draft,age,victor,final:true};
       assert.ok(valid(s));
       assert.deepEqual(restore(JSON.parse(JSON.stringify(s))),s);
       assert.equal(score(s).winner,victor);
       assert.equal(score(s).totals,undefined);
       assert.equal(score(s).blank,false);
-      assert.match(score(s).result,new RegExp(mode+' in Age '+'I'.repeat(age)+'[.]$'));
+      const label=mode==='military'?'Military · Age '+'I'.repeat(age):'Science';
+      assert.equal(endingLabel(s),label);
+      const ending=mode==='military'?'military in Age '+'I'.repeat(age):'science';
+      assert.equal(score(s).result,s.names[victor]+' wins by '+ending+'.');
       assert.deepEqual(changeMode(s,'points'),game);
     }
   }
 });
+test('older science results keep the winner and scores without showing an age',()=>{
+  for(const age of [1,2]){
+    const old={...empty(['A','B']),mode:'science',age,victor:1,final:true};
+    old.values[1][2]=6;
+    assert.equal(valid(old),false);
+    const updated=restore(old);
+    assert.deepEqual(updated,{...old,age:3});
+    assert.equal(endingLabel(updated),'Science');
+    assert.equal(score(updated).result,'B wins by science.');
+    const military={...old,mode:'military'};
+    assert.equal(changeMode(military,'science').age,3);
+    assert.equal(changeMode(military,'points').age,3);
+    assert.equal(endingLabel(changeMode(updated,'points')),'Points');
+  }
+});
 test('a new game defaults to Age III points and invalid results are rejected',()=>{
   const s=empty();
+  assert.equal(endingLabel(s),'Points');
   assert.equal(s.mode,'points');
   assert.equal(s.age,3);
   assert.equal(valid({...s,age:2}),false);

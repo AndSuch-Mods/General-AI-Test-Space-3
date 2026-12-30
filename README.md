@@ -4,7 +4,7 @@
 
 A two-player score sheet for the 7 Wonders Duel base game. Tap either name to change the players. Enter points for the six building, Wonder and token categories, then enter the actual coins left. Pick the final military zone. Tap **Final score** to see the result and **Share** to create a PNG.
 
-Use the menu beneath **Scorecard** for a military or science victory. Choose the age and the winner, then tap **Final result**. Switching back to **Age III · Points** restores any points already entered.
+Tap **Points** under the title to change the victory type. For **Military**, choose the age and winner. For **Science**, choose just the winner. Tap **Final result** to share the outcome. Switching back to **Points** restores any scores already entered.
 
 The app keeps one game in local storage. **New game** clears scores after confirmation and keeps the names. Save a picture first to keep a result. There is no account, analytics or remote score database.
 

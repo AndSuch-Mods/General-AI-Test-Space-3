@@ -1,5 +1,5 @@
 const prefix = 'duel-score:'+self.registration.scope+':';
-const version = prefix+'2';
+const version = prefix+'3';
 const files = [
   './','./index.html','./style.css','./app.js','./picture.js','./icons.js','./scoring.js',
   './manifest.webmanifest','./assets/temple.webp','./assets/DMSans_400Regular.ttf',

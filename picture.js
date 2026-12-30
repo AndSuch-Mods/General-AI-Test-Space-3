@@ -1,4 +1,4 @@
-import {ages, categories, endings, score, note} from './scoring.js';
+import {categories, endings, endingLabel, score, note} from './scoring.js';
 import {icons, laurel, medal} from './icons.js';
 
 async function vector(tag){
@@ -53,7 +53,7 @@ export async function makePNG(s){
   if('letterSpacing' in ctx)ctx.letterSpacing='0px';
   label(instant?'Final result':'Final score',50,126,69,400,'#fff9ef',false,355,'Lora');
   fill(53,199,41,2,gold);
-  label(ages[s.age-1],109,201,24,400,'#ebdfc9');
+  label(endingLabel(s),109,201,24,400,'#ebdfc9');
   if(instant){
     const info=endings[s.mode];
     ctx.drawImage(glyphs[0],290,249,220,209);
